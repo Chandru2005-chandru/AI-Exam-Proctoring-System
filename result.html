@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Procter - Results</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body class="result-page" data-exam-score="{{ data.exam_score }}" data-cheating-score="{{ data.cheating_score }}">
+    <!-- Header -->
+    <header class="result-header">
+        <div class="logo-small">
+            <i class="fas fa-shield-halved"></i>
+            <span>Procter</span>
+        </div>
+        <h1>Examination Report</h1>
+        <a href="/" class="btn-back">
+            <i class="fas fa-home"></i>
+            Back to Home
+        </a>
+    </header>
+
+    <!-- Main Content -->
+    <main class="result-main">
+        <!-- Status Banner -->
+        <div class="status-banner {{ data.status }}">
+            {% if data.status == 'passed' %}
+            <i class="fas fa-check-circle"></i>
+            <span>Examination Completed Successfully</span>
+            {% elif data.status == 'failed' %}
+            <i class="fas fa-times-circle"></i>
+            <span>Examination Completed - Below Passing Score</span>
+            {% elif data.status == 'suspicious' %}
+            <i class="fas fa-exclamation-triangle"></i>
+            <span>Examination Under Review - Suspicious Activity Detected</span>
+            {% else %}
+            <i class="fas fa-ban"></i>
+            <span>Examination Disqualified - Cheating Detected</span>
+            {% endif %}
+        </div>
+
+        <div class="result-grid">
+            <!-- Candidate Details Card -->
+            <div class="result-card candidate-card">
+                <div class="card-header">
+                    <h3><i class="fas fa-user"></i> Candidate Information</h3>
+                </div>
+                <div class="card-body">
+                    <div class="info-row">
+                        <span class="info-label">Name</span>
+                        <span class="info-value">{{ data.candidate.name }}</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Register Number</span>
+                        <span class="info-value">{{ data.candidate.register_number }}</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Email</span>
+                        <span class="info-value">{{ data.candidate.email }}</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Examination</span>
+                        <span class="info-value">{{ exam.name }}</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Date</span>
+                        <span class="info-value">{{ data.start_time[:10] }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Exam Score Card -->
+            <div class="result-card score-card">
+                <div class="card-header">
+                    <h3><i class="fas fa-graduation-cap"></i> Exam Performance</h3>
+                </div>
+                <div class="card-body">
+                    <div class="score-display">
+                        <div class="main-score {% if data.exam_score >= 40 %}passing{% else %}failing{% endif %}">
+                            <span class="score-number">{{ data.exam_score }}%</span>
+                            <span class="score-label">Overall Score</span>
+                        </div>
+                        <div class="score-details">
+                            <div class="detail-item">
+                                <span class="detail-value">{{ data.correct_count }}</span>
+                                <span class="detail-label">Correct</span>
+                            </div>
+                            <div class="detail-separator">/</div>
+                            <div class="detail-item">
+                                <span class="detail-value">{{ data.total_questions }}</span>
+                                <span class="detail-label">Total</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="score-bar-result">
+                        <div class="bar-fill"></div>
+                    </div>
+                    <p class="passing-info">Passing Score: 40%</p>
+                </div>
+            </div>
+
+            <!-- Trust Score Card -->
+            <div class="result-card trust-card">
+                <div class="card-header">
+                    <h3><i class="fas fa-shield-alt"></i> Proctoring Analysis</h3>
+                </div>
+                <div class="card-body">
+                    <div class="trust-display">
+                        <div
+                            class="trust-meter {% if data.cheating_score <= 20 %}normal{% elif data.cheating_score <= 50 %}suspicious{% else %}cheating{% endif %}">
+                            <div class="meter-circle">
+                                <svg class="meter-ring" width="160" height="160">
+                                    <circle class="meter-bg" cx="80" cy="80" r="70" />
+                                    <circle class="meter-fill" cx="80" cy="80" r="70" />
+                                </svg>
+                                <div class="meter-value">
+                                    <span class="risk-score">{{ data.cheating_score }}</span>
+                                    <span class="risk-label">Risk Score</span>
+                                </div>
+                            </div>
+                            <div class="trust-status">
+                                {% if data.cheating_score <= 20 %} <span class="status-badge normal">
+                                    <i class="fas fa-check-circle"></i>
+                                    Normal Behavior
+                                    </span>
+                                    {% elif data.cheating_score <= 50 %} <span class="status-badge suspicious">
+                                        <i class="fas fa-exclamation-circle"></i>
+                                        Suspicious Activity
+                                        </span>
+                                        {% else %}
+                                        <span class="status-badge cheating">
+                                            <i class="fas fa-times-circle"></i>
+                                            Cheating Detected
+                                        </span>
+                                        {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="trust-legend">
+                        <div class="legend-item normal">
+                            <span class="legend-color"></span>
+                            <span>0-20: Normal</span>
+                        </div>
+                        <div class="legend-item suspicious">
+                            <span class="legend-color"></span>
+                            <span>21-50: Suspicious</span>
+                        </div>
+                        <div class="legend-item cheating">
+                            <span class="legend-color"></span>
+                            <span>51+: Cheating</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Violations Card -->
+            <div class="result-card violations-card">
+                <div class="card-header">
+                    <h3><i class="fas fa-exclamation-triangle"></i> Violations Recorded</h3>
+                    <span class="violation-count">{{ data.violations | length }}</span>
+                </div>
+                <div class="card-body">
+                    {% if data.violations %}
+                    <div class="violations-list">
+                        {% for violation in data.violations %}
+                        <div class="violation-item">
+                            <div class="violation-icon">
+                                {% if 'tab' in violation.type.lower() %}
+                                <i class="fas fa-window-restore"></i>
+                                {% elif 'face' in violation.type.lower() %}
+                                <i class="fas fa-user-slash"></i>
+                                {% elif 'multiple' in violation.type.lower() %}
+                                <i class="fas fa-users"></i>
+                                {% elif 'gaze' in violation.type.lower() %}
+                                <i class="fas fa-eye-slash"></i>
+                                {% else %}
+                                <i class="fas fa-exclamation"></i>
+                                {% endif %}
+                            </div>
+                            <div class="violation-details">
+                                <span class="violation-message">{{ violation.message }}</span>
+                                <span class="violation-time">{{ violation.timestamp[11:19] }}</span>
+                            </div>
+                            <span class="violation-score">+{{ violation.score_added }}</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="no-violations">
+                        <i class="fas fa-check-circle"></i>
+                        <p>No violations recorded during the examination.</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Final Status Card -->
+        <div class="final-status-card {{ data.status }}">
+            <div class="status-content">
+                <div class="status-icon">
+                    {% if data.status == 'passed' %}
+                    <i class="fas fa-trophy"></i>
+                    {% elif data.status == 'failed' %}
+                    <i class="fas fa-times"></i>
+                    {% elif data.status == 'suspicious' %}
+                    <i class="fas fa-search"></i>
+                    {% else %}
+                    <i class="fas fa-ban"></i>
+                    {% endif %}
+                </div>
+                <div class="status-text">
+                    <h2>Final Status:
+                        {% if data.status == 'passed' %}
+                        PASSED
+                        {% elif data.status == 'failed' %}
+                        FAILED
+                        {% elif data.status == 'suspicious' %}
+                        UNDER REVIEW
+                        {% else %}
+                        DISQUALIFIED
+                        {% endif %}
+                    </h2>
+                    <p>
+                        {% if data.status == 'passed' %}
+                        Congratulations! You have successfully passed the examination.
+                        {% elif data.status == 'failed' %}
+                        Unfortunately, you did not achieve the minimum passing score. Please try again.
+                        {% elif data.status == 'suspicious' %}
+                        Your exam is under review due to suspicious activity detected during proctoring.
+                        {% else %}
+                        Your examination has been disqualified due to detected cheating behavior.
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="action-buttons">
+            <button class="btn-download" id="downloadReport">
+                <i class="fas fa-download"></i>
+                Download Report (PDF)
+            </button>
+            <a href="/" class="btn-retake">
+                <i class="fas fa-redo"></i>
+                Take Another Exam
+            </a>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="result-footer">
+        <p>Procter &copy; 2024 | All Rights Reserved</p>
+        <p>This report is generated automatically by the AI-based proctoring system.</p>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/result.js') }}"></script>
+</body>
+
+</html>

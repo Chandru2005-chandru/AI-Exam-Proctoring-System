@@ -1,0 +1,5 @@
+# AI-Based Online Examination Proctoring System
+# Required Python Packages
+
+Flask==2.3.3
+Werkzeug==2.3.7
